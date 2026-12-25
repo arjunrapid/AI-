@@ -13,5 +13,5 @@ export function niceDate(d: string | Date) {
 }
 export const RADII = [10, 25, 50, 100, 250, 500];
 export const Notice = () => (
-  <p className="notice">Judging is one of several O-1A criteria, and you need proof that you took part, not only an invitation. {BRAND} isn&apos;t a law firm and this isn&apos;t legal advice. Check each role with your immigration lawyer.</p>
+  <p className="notice">Judging is one of several O-1A criteria, and you need proof that you took part, not only an invitation. Artists usually apply for the O-1B, which has different criteria. {BRAND} isn&apos;t a law firm and this isn&apos;t legal advice. Check each role with your immigration lawyer.</p>
 );

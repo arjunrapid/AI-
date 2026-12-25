@@ -68,7 +68,7 @@ export function SearchProgress({ id, initial }: { id: string; initial: Progress 
       <h2>{checking ? `Reading each page: ${p.checked} of ${p.candidates}` : "Searching the web for judging roles"}</h2>
       <progress max={checking ? Math.max(p.candidates, 1) : undefined} value={checking ? p.checked : undefined} aria-label="Search progress" />
       <p>{checking ? `${p.kept} ${p.kept === 1 ? "has" : "have"} passed so far. We drop closed calls, pay-to-judge offers and anything we can't confirm.`
-        : "Hackathons, awards, conferences, journals and competitions. This can take a few minutes, and you can leave this page."}</p>
+        : "Awards, competitions, journals, conferences, grants and more, wherever your field is judged. This can take a few minutes, and you can leave this page."}</p>
     </section>
   );
 }

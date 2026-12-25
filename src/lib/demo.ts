@@ -6,12 +6,12 @@ import type { PageFacts, Profile } from "./types";
 /** Made-up listings so the app can be tried without any keys. example.org is reserved, so nothing here can reach a real person. */
 type Sample = Partial<PageFacts> & { slug: string; name: string; kind: PageFacts["kind"]; days?: number; local?: boolean };
 const SAMPLES: Sample[] = [
-  { slug: "open-build-weekend", name: "Sample: Open Build Weekend", kind: "Hackathon", remote: true, days: 24, fieldFit: 94, seniorityFit: 90 },
-  { slug: "city-founders-prize", name: "Sample: City Founders Prize", kind: "Startup competition", local: true, days: 38, fieldFit: 84, seniorityFit: 88 },
-  { slug: "review-letters", name: "Sample: Applied Review Letters", kind: "Journal review", remote: true, fieldFit: 88, seniorityFit: 78 },
-  { slug: "practitioner-awards", name: "Sample: Practitioner Awards", kind: "Award", remote: true, days: 51, fieldFit: 80, seniorityFit: 84 },
+  { slug: "national-awards", name: "Sample: National Field Awards", kind: "Award", remote: true, days: 24, fieldFit: 94, seniorityFit: 90 },
+  { slug: "city-competition", name: "Sample: City Open Competition", kind: "Competition", local: true, days: 38, fieldFit: 84, seniorityFit: 88 },
+  { slug: "review-letters", name: "Sample: Applied Review Letters", kind: "Journal review", remote: true, fieldFit: 90, seniorityFit: 84 },
+  { slug: "research-grants", name: "Sample: Research Grants", kind: "Grant panel", remote: true, days: 51, fieldFit: 76, seniorityFit: 80 },
   { slug: "regional-symposium", name: "Sample: Regional Symposium", kind: "Conference review", local: true, days: 16, fieldFit: 82, seniorityFit: 70 },
-  { slug: "student-showcase", name: "Sample: Student Showcase", kind: "Student competition", local: true, days: 5, fieldFit: 72, seniorityFit: 95 },
+  { slug: "student-showcase", name: "Sample: Student Showcase", kind: "Student contest", local: true, days: 5, fieldFit: 72, seniorityFit: 95 },
   { slug: "last-year", name: "Sample: Already Closed", kind: "Award", remote: true, days: -40, fieldFit: 90, seniorityFit: 90 },
   { slug: "pay-to-judge", name: "Sample: Pay to Judge", kind: "Award", remote: true, days: 30, chargesJudges: true, fieldFit: 90, seniorityFit: 90 },
 ];

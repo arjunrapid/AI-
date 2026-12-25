@@ -6,7 +6,7 @@ export type Profile = {
   user_id: string; field: string; role: string; years: number; highlights: string; link: string;
   city: string; lat: number | null; lng: number | null; radius_mi: number; remote: boolean; in_person: boolean; ai: AiProfile;
 };
-export const KINDS = ["Hackathon", "Award", "Conference review", "Journal review", "Startup competition", "Grant review", "Student competition", "Other"] as const;
+export const KINDS = ["Competition", "Award", "Festival jury", "Journal review", "Conference review", "Grant panel", "Startup pitch", "Hackathon", "Student contest", "Judging role"] as const;
 
 /** What Claude reads off one page. Code checks it before anyone sees it. */
 export type PageFacts = {

@@ -16,7 +16,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       <h1>Start with your background</h1>
       <Form action={onboard}>
         <SourcePicker />
-        <label htmlFor="field">Field</label><input id="field" name="field" required maxLength={120} defaultValue={given("field")} placeholder="Machine learning" />
+        <label htmlFor="field">Field</label><input id="field" name="field" required maxLength={120} defaultValue={given("field")} placeholder="Biology, finance, coaching, design" />
         <div className="pair">
           <div><label htmlFor="city">City</label><CityInput id="city" defaultValue={given("city")} /></div>
           <div><label htmlFor="radius">Within</label><select id="radius" name="radius" defaultValue="50">{RADII.map((r) => <option key={r} value={r}>{r} miles</option>)}</select></div>
