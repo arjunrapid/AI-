@@ -52,3 +52,7 @@ npm run build
 
 Not built yet: password reset, email address verification, reminder emails (follow-ups show in the tracker).
 City data: GeoNames, via `all-the-cities`.
+
+## Front-end preview
+
+`preview/` is a click-through version with sample data and no server, using the app's own stylesheet. Run `python3 -m http.server` in the project folder and open `/preview/`.
