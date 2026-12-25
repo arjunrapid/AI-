@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { startTransition, useActionState, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { Icon } from "./icons";
 import type { Result } from "@/app/actions";
 
 type Action = (prev: Result, f: FormData) => Promise<Result>;
@@ -81,10 +82,11 @@ export function Editor({ to, gmail, demo, subject, body }: { to: string | null; 
   const compose = "https://mail.google.com/mail/?" + new URLSearchParams({ view: "cm", fs: "1", to: to ?? "", su: s, body: b });
   return (
     <>
-      <label htmlFor="subject">Subject</label>
-      <input id="subject" name="subject" value={s} onChange={(e) => setS(e.target.value)} maxLength={200} required />
-      <label htmlFor="body">Message</label>
-      <textarea id="body" name="body" ref={area} value={b} onChange={(e) => setB(e.target.value)} rows={15} maxLength={8000} required />
+      <div className="mail-row"><span>To</span><p>{to ?? "No address published. Paste this into their form."}</p></div>
+      <div className="mail-row"><label htmlFor="subject">Subject</label>
+      <input id="subject" name="subject" value={s} onChange={(e) => setS(e.target.value)} maxLength={200} required /></div>
+      <label className="hide" htmlFor="body">Message</label>
+      <textarea id="body" name="body" ref={area} value={b} onChange={(e) => setB(e.target.value)} rows={16} maxLength={8000} required />
       <div className="actions">
         {gmail && to && !demo && <button className="primary" name="act" value="send" data-confirm={`Send this to ${to} from ${gmail}?`}>Send from my Gmail</button>}
         {!gmail && to && !demo && <a className="button primary" href={compose} target="_blank" rel="noreferrer">Open in Gmail</a>}
@@ -135,10 +137,10 @@ export function Row({ title, hint, value, action, children }: { title: string; h
     </div>
   );
 }
-export function NavLinks({ items }: { items: [string, string][] }) {
+export function NavLinks({ items }: { items: [string, string, string][] }) {
   const path = usePathname();
-  return items.map(([href, label]) => {
+  return items.map(([href, label, icon]) => {
     const on = href === "/app" ? path === "/app" || path.startsWith("/app/o/") : path.startsWith(href);
-    return <Link key={href} href={href} aria-current={on ? "page" : undefined}>{label}</Link>;
+    return <Link key={href} href={href} aria-current={on ? "page" : undefined}><Icon name={icon} />{label}</Link>;
   });
 }

@@ -17,7 +17,7 @@ export default async function Page() {
         <p>{rows.length} contacted, {count("accepted")} accepted, {count("judged")} judged.{due > 0 && <strong> {due} {due === 1 ? "follow-up is" : "follow-ups are"} due.</strong>}</p>
         <div className="table"><table><thead><tr><th>Role</th><th>Status</th><th>Sent</th><th>Follow up</th><th>Proof</th></tr></thead><tbody>
           {rows.map((r) => <tr key={r.id}><td><Link href={`/app/o/${r.id}`}>{r.name}</Link><br /><span className="small">{r.kind}</span></td><td><Badge status={r.status} /></td>
-            <td>{r.sent_at ? niceDate(r.sent_at) : ""}</td><td className={r.follow_up_at && r.follow_up_at <= today() ? "due" : ""}>{r.follow_up_at ? niceDate(r.follow_up_at) : ""}</td><td>{r.files || "None yet"}</td></tr>)}
+            <td data-label="Sent">{r.sent_at ? niceDate(r.sent_at) : ""}</td><td data-label="Follow up" className={r.follow_up_at && r.follow_up_at <= today() ? "due" : ""}>{r.follow_up_at ? niceDate(r.follow_up_at) : ""}</td><td data-label="Proof">{r.files || "None yet"}</td></tr>)}
         </tbody></table></div></>}
     </>
   );

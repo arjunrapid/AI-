@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/instrument-sans";
+import "@fontsource-variable/newsreader";
 import "./globals.css";
 import { BRAND } from "@/lib/brand";
 

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { addProof, draftAction, removeProof, setStatus, writeDraft } from "../../../actions";
 import { Editor, Form } from "@/components/client";
-import { Ring } from "@/components/icons";
+import { Icon, Ring } from "@/components/icons";
 import { Badge, niceDate, STATUS } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { q } from "@/lib/db";
@@ -19,7 +19,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const Hidden = <input type="hidden" name="id" value={o.id} />;
   return (
     <>
-      <p><Link href={before ? "/app" : "/app/tracker"}>{before ? "Back to matches" : "Back to tracker"}</Link></p>
+      <p><Link href={before ? "/app" : "/app/tracker"} className="back"><Icon name="back" />{before ? "Matches" : "Tracker"}</Link></p>
       <div className="role-head"><Ring n={o.score} /><div><h1>{o.name}</h1><p className="meta">{o.kind} · {o.organizer} <Badge status={o.status} /></p></div></div>
       <div className="split">
         <section className={`card tint ${o.kind.toLowerCase().split(" ")[0]}`}>
@@ -41,8 +41,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
             {!o.contact_email && <p>This organizer doesn&apos;t publish an email address, so use the draft in their form or on their contact page.</p>}
             <Form action={writeDraft}>{Hidden}<button className="primary">Draft my email</button></Form></>}
           {o.status === "drafted" && <><h2>Your email</h2>
-            <p className="to">To: {o.contact_email ?? "no address published, so paste this into their form"}</p>
-            <Form action={draftAction}>{Hidden}<Editor to={o.contact_email} gmail={u.gmail_email} demo={o.demo} subject={o.subject} body={o.body} /></Form>
+            <Form action={draftAction} className="mail">{Hidden}<Editor to={o.contact_email} gmail={u.gmail_email} demo={o.demo} subject={o.subject} body={o.body} /></Form>
             {o.demo && <p className="small">This is a sample role, so it can&apos;t be sent.</p>}
             {!u.gmail_email && !o.demo && <p className="small"><Link href="/app/settings">Connect Gmail</Link> to send from here.</p>}
             <Form action={writeDraft} confirm="Replace this draft with a new one? Your edits will be lost.">{Hidden}<button className="plain">Write a new draft</button></Form></>}

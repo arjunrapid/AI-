@@ -13,6 +13,7 @@ export const today = () => new Date().toISOString().slice(0, 10);
 export function addDays(date: string, days: number) {
   return new Date(Date.parse(date + "T00:00:00Z") + days * 864e5).toISOString().slice(0, 10);
 }
+export const daysUntil = (date: string) => Math.round((Date.parse(date) - Date.parse(today())) / 864e5);
 /** A real calendar date in YYYY-MM-DD, or null. "Rolling", "" and "2026-02-31" are all null. */
 export function cleanDate(s: string): string | null {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return null;
