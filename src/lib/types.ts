@@ -1,5 +1,5 @@
 export type AiProfile = {
-  headline: string; seniority: "early" | "mid" | "senior" | "leader";
+  role: string; years: number; headline: string; seniority: "early" | "mid" | "senior" | "leader";
   specialties: string[]; adjacentFields: string[]; facts: string[];
 };
 export type Profile = {
@@ -16,7 +16,7 @@ export type PageFacts = {
   fieldFit: number; seniorityFit: number; fieldReason: string; seniorityReason: string;
 };
 export type Parts = { field: number; seniority: number; distance: number; deadline: number };
-export type Status = "new" | "drafted" | "sending" | "sent" | "replied" | "accepted" | "judged" | "declined";
+export type Status = "new" | "passed" | "drafted" | "sending" | "sent" | "replied" | "accepted" | "judged" | "declined";
 export type Opportunity = {
   id: string; search_id: string; rank: number; demo: boolean; url: string; name: string; kind: string; organizer: string;
   summary: string; remote: boolean; place: string; distance_mi: number | null; deadline: string | null;

@@ -124,5 +124,6 @@ export async function runSearch(id: string, userId: string, deps?: { ai: Ai; rea
   }
 }
 
+/** Free accounts see their top three. */
 export const isLocked = (o: { rank: number; status: string }, plan: string) => plan !== "pro" && o.status === "new" && o.rank > FREE_MATCHES;
 export const followUpDate = () => addDays(today(), 7);

@@ -32,5 +32,7 @@ extracts facts -> code verifies the quote and email are on the page, drops expir
 ## Builder's calls
 - Email and password sign-in; Gmail is connected separately so the app works before Google approves it.
 - Free 1 search a day, paid 10. At most 20 emails a day per person.
+- Start with a resume or LinkedIn. LinkedIn blocks reading a profile from its address, so people add its "Save to PDF" file.
+- Look: white, minimal, one tint per kind of role, match ring on each card.
 - CV files are read once and not stored. Gmail tokens are encrypted. Accounts can be deleted with all their data.
 - With no Claude key outside production, search returns clearly labelled sample data.

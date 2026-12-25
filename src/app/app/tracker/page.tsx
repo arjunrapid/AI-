@@ -7,7 +7,7 @@ export const metadata = { title: "Tracker" };
 export default async function Page() {
   const u = await requireUser();
   const rows = await q<any>(`select o.id, o.name, o.kind, o.status, o.sent_at, o.follow_up_at, (select count(*)::int from proofs p where p.opportunity_id=o.id) files
-    from opportunities o where o.user_id=$1 and o.status not in ('new','drafted') order by o.follow_up_at nulls last, o.sent_at desc`, [u.id]);
+    from opportunities o where o.user_id=$1 and o.status not in ('new','drafted','passed') order by o.follow_up_at nulls last, o.sent_at desc`, [u.id]);
   const due = rows.filter((r) => r.follow_up_at && r.follow_up_at <= today()).length;
   const count = (s: string) => rows.filter((r) => r.status === s).length;
   return (

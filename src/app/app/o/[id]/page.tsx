@@ -2,7 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { addProof, draftAction, removeProof, setStatus, writeDraft } from "../../../actions";
 import { Editor, Form } from "@/components/client";
-import { Badge, niceDate, Score, STATUS } from "@/components/ui";
+import { Ring } from "@/components/icons";
+import { Badge, niceDate, STATUS } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { q } from "@/lib/db";
 import { getOpportunity, nextSteps, PROOF_KINDS } from "@/lib/outreach";
@@ -14,14 +15,14 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const o = await getOpportunity(u.id, u.plan, (await params).id);
   if (!o) notFound();
   const proofs = await q<any>("select id, kind, filename, size from proofs where opportunity_id=$1 and user_id=$2 order by created_at", [o.id, u.id]);
-  const before = o.status === "new" || o.status === "drafted";
+  const before = ["new", "drafted", "passed"].includes(o.status);
   const Hidden = <input type="hidden" name="id" value={o.id} />;
   return (
     <>
       <p><Link href={before ? "/app" : "/app/tracker"}>{before ? "Back to matches" : "Back to tracker"}</Link></p>
-      <div className="role-head"><Score n={o.score} /><div><h1>{o.name}</h1><p className="meta">{o.kind} · {o.organizer} <Badge status={o.status} /></p></div></div>
+      <div className="role-head"><Ring n={o.score} /><div><h1>{o.name}</h1><p className="meta">{o.kind} · {o.organizer} <Badge status={o.status} /></p></div></div>
       <div className="split">
-        <section className="card">
+        <section className={`card tint ${o.kind.toLowerCase().split(" ")[0]}`}>
           <h2>The role</h2>
           <p>{o.summary}</p>
           <blockquote>{o.quote}</blockquote>
@@ -33,10 +34,10 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
             {o.apply_url && <><dt>Sign-up form</dt><dd><a href={o.apply_url} target="_blank" rel="noreferrer">Open the form</a></dd></>}
           </dl>
           <h3>Why it fits you</h3><ul>{o.reasons.map((r) => <li key={r}>{r}</li>)}</ul>
-          <dl className="parts">{Object.entries(o.parts).map(([k, v]) => <div key={k}><dt>{({ field: "Field", seniority: "Experience", distance: "Distance", deadline: "Timing" } as any)[k]}</dt><dd><meter min={0} max={100} value={v} />{v}</dd></div>)}</dl>
         </section>
         <section className="card">
-          {o.status === "new" && <><h2>Write to them</h2><p>We&apos;ll draft an email from your profile. You can change anything before it goes.</p>
+          {o.status === "passed" && <><h2>You passed on this</h2><Form action={setStatus}>{Hidden}<button name="to" value="new">Restore</button></Form></>}
+          {o.status === "new" && <>{o.apply_url && <><h2>Apply</h2><p>They have a sign-up form for judges.</p><p><a className="button primary" href={o.apply_url} target="_blank" rel="noreferrer">Open their form</a></p></>}<h2>{o.apply_url ? "Or email them" : "Email them"}</h2><p>We&apos;ll draft an email from your profile. You can change anything before it goes.</p>
             {!o.contact_email && <p>This organizer doesn&apos;t publish an email address, so use the draft in their form or on their contact page.</p>}
             <Form action={writeDraft}>{Hidden}<button className="primary">Draft my email</button></Form></>}
           {o.status === "drafted" && <><h2>Your email</h2>

@@ -11,7 +11,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   return (
     <main className="narrow"><Logo /><h1>Create your account</h1>
       <Form action={signUp} className="card">
-        {["field", "city", "radius", "remote"].map((k) => typeof p[k] === "string" && <input key={k} type="hidden" name={k} value={p[k]} />)}
+        {["field", "city"].map((k) => typeof p[k] === "string" && <input key={k} type="hidden" name={k} value={p[k]} />)}
         <label htmlFor="name">Full name</label><input id="name" name="name" autoComplete="name" required maxLength={100} />
         <label htmlFor="email">Email</label><input id="email" name="email" type="email" autoComplete="email" required />
         <label htmlFor="password">Password</label><input id="password" name="password" type="password" autoComplete="new-password" minLength={10} required aria-describedby="pw" />

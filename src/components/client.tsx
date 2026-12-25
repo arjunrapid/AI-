@@ -1,5 +1,6 @@
 "use client";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import { startTransition, useActionState, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import type { Result } from "@/app/actions";
 
@@ -26,7 +27,7 @@ export function Form({ action, children, className, confirm }: { action: Action;
   );
 }
 
-export function CityInput({ defaultValue = "", id }: { defaultValue?: string; id: string }) {
+export function CityInput({ defaultValue = "", id, placeholder = "New York City" }: { defaultValue?: string; id: string; placeholder?: string }) {
   const [text, setText] = useState(defaultValue);
   const [options, setOptions] = useState<string[]>([]);
   const list = useId();
@@ -40,7 +41,7 @@ export function CityInput({ defaultValue = "", id }: { defaultValue?: string; id
   }, [text]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <>
-      <input id={id} name="city" value={text} onChange={(e) => setText(e.target.value)} list={list} autoComplete="off" placeholder="New York City" />
+      <input id={id} name="city" value={text} onChange={(e) => setText(e.target.value)} list={list} autoComplete="off" placeholder={placeholder} />
       <datalist id={list}>{options.map((o) => <option key={o} value={o} />)}</datalist>
     </>
   );
@@ -95,4 +96,49 @@ export function Editor({ to, gmail, demo, subject, body }: { to: string | null; 
       </div>
     </>
   );
+}
+
+/** Resume or LinkedIn. LinkedIn doesn't let apps read a profile from its address, so both routes end in a PDF. */
+export function SourcePicker() {
+  const [from, setFrom] = useState<"resume" | "linkedin">("resume");
+  const [file, setFile] = useState("");
+  return (
+    <>
+      <div className="switch" role="radiogroup" aria-label="Start with">
+        {([["resume", "Resume"], ["linkedin", "LinkedIn"]] as const).map(([k, label]) => (
+          <label key={k}><input type="radio" name="from" value={k} checked={from === k} onChange={() => setFrom(k)} /><span>{label}</span></label>
+        ))}
+      </div>
+      {from === "linkedin" && <>
+        <label htmlFor="link">LinkedIn address</label><input id="link" name="link" type="url" placeholder="https://www.linkedin.com/in/you" maxLength={300} />
+        <p className="small">LinkedIn doesn&apos;t let apps read your profile from its address. On your profile, choose <b>More</b> or <b>Resources</b>, then <b>Save to PDF</b>, and add that file here.</p>
+      </>}
+      <label className="drop"><input type="file" name="cv" accept="application/pdf" onChange={(e) => setFile(e.target.files?.[0]?.name ?? "")} />
+        <b>{file || (from === "resume" ? "Choose your resume" : "Choose your LinkedIn PDF")}</b><span>{file ? "Choose a different file" : "PDF, up to 4 MB. We read it once and don't keep the file."}</span></label>
+    </>
+  );
+}
+
+/** One line of the profile: value with Edit, or the inputs with Save. */
+export function Row({ title, hint, value, action, children }: { title: string; hint?: string; value: ReactNode; action?: Action; children?: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const run: Action = async (prev, f) => {
+    const r = await action!(prev, f);
+    if (!r?.error) setOpen(false);
+    return r;
+  };
+  return (
+    <div className="row">
+      <div><h3>{title}</h3>{hint && <p>{hint}</p>}</div>
+      <div className="value">{open && action ? <Form action={run}>{children}<div className="actions"><button className="primary">Save</button><button type="button" onClick={() => setOpen(false)}>Cancel</button></div></Form> : value}</div>
+      {action && !open && <button className="edit" onClick={() => setOpen(true)} aria-label={`Edit ${title.toLowerCase()}`}>Edit</button>}
+    </div>
+  );
+}
+export function NavLinks({ items }: { items: [string, string][] }) {
+  const path = usePathname();
+  return items.map(([href, label]) => {
+    const on = href === "/app" ? path === "/app" || path.startsWith("/app/o/") : path.startsWith(href);
+    return <Link key={href} href={href} aria-current={on ? "page" : undefined}>{label}</Link>;
+  });
 }

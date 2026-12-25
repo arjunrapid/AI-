@@ -52,7 +52,7 @@ export async function resolveSending(userId: string, id: string, wasSent: boolea
   else await q("update opportunities set status='drafted' where id=$1 and user_id=$2 and status='sending'", [id, userId]);
 }
 const NEXT: Partial<Record<Status, Status[]>> = {
-  sent: ["replied", "accepted", "declined"], replied: ["accepted", "declined"], accepted: ["judged", "declined"], declined: ["replied"], judged: ["accepted"],
+  new: ["passed"], drafted: ["passed"], passed: ["new"], sent: ["replied", "accepted", "declined"], replied: ["accepted", "declined"], accepted: ["judged", "declined"], declined: ["replied"], judged: ["accepted"],
 };
 export const nextSteps = (s: Status) => NEXT[s] ?? [];
 export async function moveTo(userId: string, id: string, to: Status) {

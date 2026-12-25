@@ -32,8 +32,8 @@ export async function signUp(_: Result, f: FormData): Promise<Result> {
   if (!made.length) return { error: "That email already has an account. Sign in instead." };
   await startSession(id);
   const start = new URLSearchParams();
-  for (const k of ["field", "city", "radius", "remote"]) if (str(f, k)) start.set(k, str(f, k).slice(0, 120));
-  redirect("/app/profile" + (start.size ? "?" + start : ""));
+  for (const k of ["field", "city"]) if (str(f, k)) start.set(k, str(f, k).slice(0, 120));
+  redirect("/app/start" + (start.size ? "?" + start : ""));
 }
 const DUMMY = hashPassword("not a real password");
 export async function logIn(_: Result, f: FormData): Promise<Result> {
@@ -48,49 +48,85 @@ export async function logIn(_: Result, f: FormData): Promise<Result> {
 }
 export async function logOut() { await endSession(); redirect("/"); }
 
-export async function saveProfile(_: Result, f: FormData): Promise<Result> {
-  const u = await requireUser();
-  const field = str(f, "field").slice(0, 120), role = str(f, "role").slice(0, 160), highlights = str(f, "highlights").slice(0, 12000);
-  const link = str(f, "link").slice(0, 300), years = Math.round(Number(f.get("years"))), radius = Number(f.get("radius"));
-  const remote = f.get("remote") === "on", inPerson = f.get("in_person") === "on";
-  if (!field) return { error: "Enter your field of expertise." };
-  if (!role) return { error: "Enter your current role." };
-  if (str(f, "years") === "" || !(years >= 0 && years <= 70)) return { error: "Enter your years of experience as a number." };
-  if (!remote && !inPerson) return { error: "Choose remote, in person, or both." };
-  if (link && !/^https?:\/\//.test(link)) return { error: "Your link should start with https://" };
-  if (![10, 25, 50, 100, 250, 500].includes(radius)) return { error: "Choose a radius." };
-  const place = resolveCity(str(f, "city"));
-  if (inPerson && !place) return { error: "We don't recognise that city. Pick one from the list." };
+const RADIUS = [10, 25, 50, 100, 250, 500];
+/** Saves whichever profile fields the form contains and keeps the rest. Returns a message when something needs fixing. */
+async function storeProfile(userId: string, f: FormData): Promise<string | null> {
+  const prev = await one<Profile>("select * from profiles where user_id=$1", [userId]);
+  const text = (k: "field" | "role" | "highlights" | "link", max: number) => (f.has(k) ? str(f, k).slice(0, max) : prev?.[k] ?? "");
+  const field = text("field", 120), link = text("link", 300);
+  let role = text("role", 160), highlights = text("highlights", 12000);
+  let years = f.has("years") ? Math.round(Number(f.get("years") || NaN)) : prev?.years ?? 0;
+  const where = f.has("where");
+  const remote = where ? f.get("remote") === "on" : prev?.remote ?? true;
+  const inPerson = where ? f.get("in_person") === "on" : prev?.in_person ?? true;
+  const radius = f.has("radius") ? Number(f.get("radius")) : prev?.radius_mi ?? 50;
+  if (!field) return "Enter your field.";
+  if (prev && !role) return "Enter your current role.";
+  if (!(years >= 0 && years <= 70)) return "Enter your years of experience as a number.";
+  if (!remote && !inPerson) return "Choose remote, in person, or both.";
+  if (link && !/^https?:\/\/\S+$/.test(link)) return "Your link should start with https://";
+  if (!RADIUS.includes(radius)) return "Choose a distance.";
+  const city = f.has("city") ? str(f, "city") : prev?.city ?? "";
+  const place = resolveCity(city);
+  if (!place && (inPerson || city)) return city ? "We don't recognise that city. Pick one from the list." : "Enter your city, or choose remote only.";
 
   const file = f.get("cv");
   let pdf: Buffer | undefined;
   if (file instanceof File && file.size) {
-    if (file.size > out.MAX_FILE) return { error: "That CV is over 4 MB. Try a smaller PDF, or paste the text." };
+    if (file.size > out.MAX_FILE) return "That file is over 4 MB. Try a smaller PDF.";
     pdf = Buffer.from(await file.arrayBuffer());
-    if (out.sniff(pdf) !== "application/pdf") return { error: "Your CV needs to be a PDF." };
+    if (out.sniff(pdf) !== "application/pdf") return "That file isn't a PDF. Save it as a PDF and try again.";
+    // A new file replaces what an older one said.
+    if (!f.has("role")) role = "";
+    if (!f.has("years")) years = 0;
+    if (!f.has("highlights")) highlights = "";
   }
-  if (!pdf && highlights.length < 20) return { error: "Add a few achievements or a CV, so your emails have something real to say." };
-  try {
-    const prev = await one<Profile>("select * from profiles where user_id=$1", [u.id]);
-    const same = prev && !pdf && prev.field === field && prev.role === role && prev.years === years && prev.highlights === highlights && prev.link === link;
-    if (!same && (await out.overAiLimit(u.id))) return { error: "That's a lot of changes for one day. Please try again tomorrow." };
-    const ai = same ? prev.ai : await (await getAi()).readProfile({ field, role, years, highlights, link }, pdf);
-    await q(`insert into profiles(user_id,field,role,years,highlights,link,city,lat,lng,radius_mi,remote,in_person,ai)
-      values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) on conflict (user_id) do update set field=$2,role=$3,years=$4,highlights=$5,link=$6,
-      city=$7,lat=$8,lng=$9,radius_mi=$10,remote=$11,in_person=$12,ai=$13,updated_at=now()`,
-      [u.id, field, role, years, highlights, link, place?.label ?? "", place?.lat ?? null, place?.lng ?? null, radius, remote, inPerson, JSON.stringify(ai)]);
-  } catch (e) { return say(e); }
-  redirect("/app");
+  if (!pdf && highlights.length < 20) return "Add your resume or LinkedIn PDF, so your emails have something real to say.";
+  const same = prev && !pdf && prev.field === field && prev.role === role && prev.years === years && prev.highlights === highlights && prev.link === link;
+  if (!same && (await out.overAiLimit(userId))) return "That's a lot of changes for one day. Please try again tomorrow.";
+  const ai = same ? prev.ai : await (await getAi()).readProfile({ field, role, years, highlights, link }, pdf);
+  // The file isn't kept, so what was read from it becomes the editable text.
+  if (pdf) highlights = ai.facts.join("\n");
+  await q(`insert into profiles(user_id,field,role,years,highlights,link,city,lat,lng,radius_mi,remote,in_person,ai)
+    values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) on conflict (user_id) do update set field=$2,role=$3,years=$4,highlights=$5,link=$6,
+    city=$7,lat=$8,lng=$9,radius_mi=$10,remote=$11,in_person=$12,ai=$13,updated_at=now()`,
+    [userId, field, role || ai.role.slice(0, 160), years || Math.max(0, Math.min(70, ai.years)), highlights, link,
+      place?.label ?? "", place?.lat ?? null, place?.lng ?? null, radius, remote, inPerson, JSON.stringify(ai)]);
+  return null;
 }
-
-export async function startSearch(_: Result): Promise<Result> {
-  const u = await requireUser();
-  if (!(await one("select 1 from profiles where user_id=$1", [u.id]))) redirect("/app/profile");
+async function launch(u: { id: string; plan: "free" | "pro" }): Promise<Result> {
   let id: string;
   try { id = await beginSearch(u.id, u.plan); } catch (e) { return { error: (e as Error).message }; }
   after(() => runSearch(id, u.id));
-  revalidatePath("/app");
+  revalidatePath("/app", "layout");
   return null;
+}
+/** First visit: read the resume or LinkedIn PDF, then start searching straight away. */
+export async function onboard(_: Result, f: FormData): Promise<Result> {
+  const u = await requireUser();
+  try {
+    const problem = await storeProfile(u.id, f);
+    if (problem) return { error: problem };
+  } catch (e) { return say(e); }
+  await launch(u);
+  redirect("/app");
+}
+export async function saveProfile(_: Result, f: FormData): Promise<Result> {
+  const u = await requireUser();
+  try {
+    const problem = await storeProfile(u.id, f);
+    if (problem) return { error: problem };
+  } catch (e) { return say(e); }
+  revalidatePath("/app", "layout");
+  return { ok: "Saved." };
+}
+export async function search(_: Result, f: FormData): Promise<Result> {
+  const u = await requireUser();
+  try {
+    const problem = await storeProfile(u.id, f);
+    if (problem) return { error: problem };
+  } catch (e) { return say(e); }
+  return launch(u);
 }
 
 async function mine(id: string) {

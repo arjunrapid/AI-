@@ -20,9 +20,12 @@ const quoteOf = (s: Sample) => `${s.name.replace("Sample: ", "")} is looking for
 const wait = (ms: number) => new Promise((r) => setTimeout(r, process.env.NODE_ENV === "test" ? 0 : ms));
 
 export const demoAi: Ai = {
-  async readProfile(p) {
+  async readProfile(given, pdf) {
     await wait(400);
+    // Reading a real file needs Claude, so demo mode says plainly that these are stand-ins.
+    const p = pdf ? { ...given, role: given.role || "Sample role", years: given.years || 8, highlights: "Sample achievement: led a team project\nSample achievement: won an industry award" } : given;
     return {
+      role: p.role || "Sample role", years: p.years || 8,
       headline: `${p.role}, ${p.field}`, seniority: p.years >= 12 ? "leader" : p.years >= 7 ? "senior" : p.years >= 3 ? "mid" : "early",
       specialties: [p.field], adjacentFields: [], facts: p.highlights.split(/\n+/).map((s) => s.replace(/^[-•*]\s*/, "").trim()).filter(Boolean).slice(0, 12),
     };
